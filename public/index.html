@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Server Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #050505; 
+            background-image: 
+                linear-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: #e2e8f0; 
+            font-family: 'Inter', sans-serif; 
+        }
+        .glass-card { 
+            background: rgba(15, 23, 42, 0.6); 
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            border-radius: 20px; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.05); 
+        }
+        .input-premium { 
+            background-color: rgba(0, 0, 0, 0.5); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            color: white; 
+            padding: 14px 16px 14px 40px; 
+            border-radius: 12px; 
+            transition: all 0.3s ease; 
+            width: 100%; 
+            font-size: 14px;
+        }
+        .input-premium:focus { 
+            border-color: #10b981; 
+            outline: none; 
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); 
+            background-color: rgba(16, 185, 129, 0.02);
+        }
+        .input-wrapper { position: relative; }
+        .input-icon { 
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%); 
+            color: #64748b; transition: 0.3s ease;
+        }
+        .input-premium:focus + .input-icon, .input-wrapper:focus-within .input-icon { color: #10b981; }
+        .btn-glow { 
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%); 
+            color: #fff; width: 100%; padding: 16px; border-radius: 12px; 
+            font-weight: 800; letter-spacing: 1px; transition: all 0.3s ease; 
+            box-shadow: 0 10px 20px -10px rgba(16, 185, 129, 0.5);
+        }
+        .btn-glow:hover { transform: translateY(-2px); box-shadow: 0 15px 25px -10px rgba(16, 185, 129, 0.7); }
+        #vless-creds { transition: max-height 0.4s ease, opacity 0.4s ease; overflow: hidden; }
+        .vless-hidden { max-height: 0; opacity: 0; margin-top: 0 !important; }
+        .vless-visible { max-height: 200px; opacity: 1; margin-top: 1rem !important; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .result-animate { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked { right: 0; border-color: #10b981; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #10b981; box-shadow: 0 0 10px rgba(16,185,129,0.5); }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="glass-card w-full max-w-md p-8 relative z-10">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-teal-400 via-emerald-500 to-cyan-500"></div>
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-emerald-500 rounded-full mix-blend-screen filter blur-[60px] opacity-20 pointer-events-none"></div>
+
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-black text-white tracking-wide">ADMIN <span class="text-emerald-500">CONTROL</span></h1>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-6">
+            <div class="bg-black/40 border border-emerald-500/20 p-3 rounded-xl shadow-inner">
+                <p class="text-[10px] text-gray-400 uppercase tracking-widest mb-1"><i class="fa-solid fa-server mr-1"></i> System Status</p>
+                <p class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ONLINE
+                </p>
+            </div>
+            <div class="bg-black/40 border border-emerald-500/20 p-3 rounded-xl shadow-inner">
+                <p class="text-[10px] text-gray-400 uppercase tracking-widest mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> Security</p>
+                <p class="text-sm font-bold text-cyan-400">SECURED</p>
+            </div>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <div class="input-wrapper">
+                    <select id="protocol" class="input-premium appearance-none cursor-pointer text-emerald-400 font-bold" onchange="toggleFields()">
+                        <option value="outline">🛡️ Outline VPN API</option>
+                        <option value="vless">⚡ X-UI (VLESS) Panel</option>
+                    </select>
+                    <i class="fa-solid fa-network-wired input-icon"></i>
+                </div>
+            </div>
+
+            <div>
+                <div class="input-wrapper">
+                    <input id="server-url" type="text" class="input-premium" placeholder="Server API / Panel URL">
+                    <i class="fa-solid fa-link input-icon"></i>
+                </div>
+            </div>
+
+            <div id="vless-creds" class="vless-hidden space-y-4 bg-black/30 p-4 rounded-xl border border-white/5 relative">
+                <div class="absolute left-0 top-0 w-1 h-full bg-emerald-500 rounded-l-xl opacity-50"></div>
+                <div class="input-wrapper">
+                    <input id="username" type="text" class="input-premium" placeholder="Admin Username" style="padding-left: 40px;">
+                    <i class="fa-solid fa-user-shield input-icon"></i>
+                </div>
+                <div class="input-wrapper">
+                    <input id="password" type="password" class="input-premium" placeholder="Admin Password" style="padding-left: 40px;">
+                    <i class="fa-solid fa-key input-icon"></i>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-black/40 p-3 rounded-xl border border-white/5">
+                <span class="text-xs text-gray-400 font-bold tracking-wider"><i class="fa-solid fa-memory mr-1"></i> REMEMBER SERVER</span>
+                <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                    <input type="checkbox" name="toggle" id="remember-me" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 border-gray-600 appearance-none cursor-pointer z-10 transition-all duration-300"/>
+                    <label for="remember-me" class="toggle-label block overflow-hidden h-5 rounded-full bg-gray-600 cursor-pointer transition-all duration-300"></label>
+                </div>
+            </div>
+
+            <div>
+                <div class="input-wrapper mt-2">
+                    <input id="target-id" type="text" class="input-premium border-l-2 border-l-emerald-500" placeholder="Enter Target ID / Email">
+                    <i class="fa-solid fa-crosshairs input-icon text-emerald-500"></i>
+                </div>
+            </div>
+
+            <button onclick="searchData()" id="search-btn" class="btn-glow mt-6 flex justify-center items-center gap-2">
+                <i class="fa-solid fa-radar font-bold"></i> FETCH SECURE DATA
+            </button>
+        </div>
+
+        <div id="result-box" class="hidden mt-6">
+            <div class="bg-gradient-to-br from-gray-900 to-black border border-emerald-500/30 p-5 rounded-xl shadow-inner relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-500 rounded-full mix-blend-screen filter blur-[40px] opacity-10"></div>
+                <h3 class="text-xs text-emerald-400 font-bold uppercase tracking-widest mb-4 border-b border-gray-800 pb-2"><i class="fa-solid fa-chart-simple mr-1"></i> Client Analytics</h3>
+                
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-gray-400 text-sm font-medium"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> Data Usage</span>
+                    <span id="res-usage" class="text-white font-black text-lg bg-emerald-500/10 px-2 py-0.5 rounded text-emerald-400 border border-emerald-500/20">-</span>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-400 text-sm font-medium"><i class="fa-solid fa-calendar-check mr-1"></i> Expire Date</span>
+                    <span id="res-expire" class="text-cyan-400 font-bold text-md">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 🌟 FEATURE 1: Load Saved Credentials on Start
+        window.onload = function() {
+            if(localStorage.getItem('vpn_url')) document.getElementById('server-url').value = localStorage.getItem('vpn_url');
+            if(localStorage.getItem('vpn_user')) document.getElementById('username').value = localStorage.getItem('vpn_user');
+            if(localStorage.getItem('vpn_pass')) document.getElementById('password').value = localStorage.getItem('vpn_pass');
+            if(localStorage.getItem('vpn_remember') === 'true') document.getElementById('remember-me').checked = true;
+        };
+
+        function toggleFields() {
+            const protocol = document.getElementById('protocol').value;
+            const vlessCreds = document.getElementById('vless-creds');
+            const targetInput = document.getElementById('target-id');
+
+            if (protocol === 'vless') {
+                vlessCreds.classList.remove('vless-hidden');
+                vlessCreds.classList.add('vless-visible');
+                targetInput.placeholder = "Enter VLESS Email (e.g., free5)";
+            } else {
+                vlessCreds.classList.remove('vless-visible');
+                vlessCreds.classList.add('vless-hidden');
+                targetInput.placeholder = "Enter Outline Key ID (e.g., 15)";
+            }
+        }
+
+        async function searchData() {
+            const btn = document.getElementById('search-btn');
+            const resultBox = document.getElementById('result-box');
+            const rememberMe = document.getElementById('remember-me').checked;
+            
+            const payload = {
+                protocol: document.getElementById('protocol').value,
+                serverUrl: document.getElementById('server-url').value,
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                targetId: document.getElementById('target-id').value
+            };
+
+            if (!payload.serverUrl || !payload.targetId) return alert("⚠️ ကျေးဇူးပြု၍ လိုအပ်သောအကွက်များ ဖြည့်ပါ။");
+
+            // 🌟 FEATURE 2: Save Credentials to Browser if Checked
+            if (rememberMe) {
+                localStorage.setItem('vpn_url', payload.serverUrl);
+                localStorage.setItem('vpn_user', payload.username);
+                localStorage.setItem('vpn_pass', payload.password);
+                localStorage.setItem('vpn_remember', 'true');
+            } else {
+                localStorage.clear();
+            }
+
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> FETCHING DATA...`;
+            btn.classList.add('opacity-70', 'pointer-events-none');
+            resultBox.classList.add('hidden');
+            resultBox.firstElementChild.classList.remove('result-animate');
+
+            try {
+                const res = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+
+                document.getElementById('res-usage').innerText = `${data.used} / ${data.total} GB`;
+                document.getElementById('res-expire').innerText = data.expire;
+                
+                resultBox.classList.remove('hidden');
+                void resultBox.offsetWidth; 
+                resultBox.firstElementChild.classList.add('result-animate');
+
+            } catch (err) {
+                alert("❌ Search Failed: " + err.message);
+            } finally {
+                btn.innerHTML = `<i class="fa-solid fa-radar font-bold"></i> FETCH SECURE DATA`;
+                btn.classList.remove('opacity-70', 'pointer-events-none');
+            }
+        }
+    </script>
+</body>
+</html>
